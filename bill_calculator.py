@@ -14,6 +14,8 @@ A minimum charge applies when the calculated amount is very small, which
 is how the utility covers the cost of keeping an account active.
 """
 
+import math
+
 # Tariff structure assumed by this project.
 # Each entry is (band size in kWh, rate per kWh in OMR).
 # The final band genuinely has no upper limit, so its size is infinity.
@@ -41,8 +43,25 @@ def calculate_bill(consumption, bands=TARIFF_BANDS, minimum=MINIMUM_CHARGE):
     Returns the amount due in OMR, rounded to 3 decimal places.
     Raises ValueError if the reading is negative.
     """
+    # A reading has to be a real, finite number before anything is charged
+    # for it. bool is excluded even though Python counts it as an int,
+    # because True is not a meter reading. Decimal is excluded as well: the
+    # tariff rates here are floats, so mixing the two gives a float back and
+    # defeats the reason anyone would reach for Decimal.
+    if isinstance(consumption, bool) or not isinstance(consumption, (int, float)):
+        raise ValueError(
+            "Reading must be an int or float, received "
+            f"{type(consumption).__name__}")
+
+    # Only a float can be nan or inf. An int is always finite, and calling
+    # math.isfinite on a very large int raises OverflowError, so the check is
+    # kept off that path.
+    if isinstance(consumption, float) and not math.isfinite(consumption):
+        raise ValueError(
+            f"Reading must be a finite number, received {consumption!r}")
+
     if consumption < 0:
-        raise ValueError("Consumption cannot be negative")
+        raise ValueError(f"Reading cannot be negative, received {consumption!r}")
 
     total = 0.0
     remaining = consumption

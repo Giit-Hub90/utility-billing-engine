@@ -77,6 +77,43 @@ print("\n--- very large readings, where the top band must not run out ---")
 check("1006000 kWh charged in full", calculate_bill(1006000), 40128.000)
 check("2000000 kWh charged in full", calculate_bill(2000000), 79888.000)
 
+print("\n--- invalid readings must be rejected with a handled ValueError ---")
+# Found by internal inspection on 20 December, after the first eighteen tests
+# were already passing. Every one of these returned a bill or raised an
+# unhandled TypeError before the input guard was added. REQ-02 asks for a
+# handled error that names the problem, so a silent nan bill fails it.
+
+
+def rejects(label, value):
+    """A reading is rejected only if the error is a handled ValueError."""
+    try:
+        got = calculate_bill(value)
+        check(label, f"returned {got}", "ValueError")
+    except ValueError:
+        check(label, "ValueError", "ValueError")
+    except Exception as exc:                     # noqa: BLE001
+        check(label, type(exc).__name__, "ValueError")
+
+
+rejects("not a number raises ValueError", float("nan"))
+rejects("positive infinity raises ValueError", float("inf"))
+rejects("negative infinity raises ValueError", float("-inf"))
+rejects("True is not a reading", True)
+rejects("Decimal is not accepted", __import__("decimal").Decimal("500"))
+rejects("text is not a reading", "abc")
+rejects("missing reading raises ValueError", None)
+
+# A bad record in a batch must not poison the total of the good ones.
+_batch = [500, float("nan"), 3500]
+_total, _rejected = 0.0, 0
+for _r in _batch:
+    try:
+        _total += calculate_bill(_r)
+    except ValueError:
+        _rejected += 1
+check("one bad record does not poison the batch total", _total, 72.5)
+check("the bad record is counted as rejected", _rejected, 1)
+
 print("\n--- extra checks on the tariff table itself ---")
 check("bands are ordered by rate", [r for _, r in TARIFF_BANDS],
       sorted(r for _, r in TARIFF_BANDS))

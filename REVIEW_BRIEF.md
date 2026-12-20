@@ -3,11 +3,11 @@
 Reem Salman Almazroui (23F24541)
 COMP 20074 Software Quality Assurance, Middle East College
 
-## What the code does
+## The code
 
 `bill_calculator.py` takes a meter reading and works out the bill. Each part
-of the reading is charged at the rate of its band. A minimum charge applies
-when the amount is small.
+of the reading is charged at the rate of its band, and a minimum charge
+applies when the amount is small.
 
 | Band | Size | Rate per kWh |
 | --- | --- | --- |
@@ -17,22 +17,14 @@ when the amount is small.
 
 Minimum charge: 2.000 OMR
 
-## What it should do
-
-Full details in `REQUIREMENTS.md`.
+What it must do is in `REQUIREMENTS.md`:
 
 - **REQ-01** The calculation must match the tariff table exactly.
 - **REQ-02** Invalid readings must be rejected with a clear error.
 
-REQ-02 is only partly met right now, and I know about it.
-
-## Running it
-
-Python 3, nothing to install.
-
 ```bash
 python bill_calculator.py          # five sample readings
-python test_bill_calculator.py     # 18 checks, all passing
+python test_bill_calculator.py     # 27 checks, all passing
 ```
 
 ## What would help most
@@ -50,6 +42,4 @@ code. My coursework asks me to record each problem, fix it, and show the fix
 worked.
 
 A short title, the input that shows the problem, and what you expected is
-plenty.
-
-Thank you for your time.
+plenty. Thank you for your time.

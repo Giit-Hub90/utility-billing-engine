@@ -3,7 +3,7 @@
 Reem Salman Almazroui (23F24541)
 COMP 20074 Software Quality Assurance, Middle East College
 
-Works out an electricity bill from a meter reading. Coursework project.
+Works out an electricity bill from a meter reading.
 
 ## Tariff
 
@@ -27,6 +27,27 @@ Minimum charge: 2.000 OMR
 
 ## Running it
 
-Python 3. Nothing to install.
+Python 3, nothing to install.
 
+```bash
+python bill_calculator.py
+python test_bill_calculator.py
+```
 
+Expected output:
+
+```
+     0 kWh  ->     2.000 OMR
+   500 kWh  ->     7.000 OMR
+  2000 kWh  ->    28.000 OMR
+  3500 kWh  ->    65.500 OMR
+ 10000 kWh  ->   288.000 OMR
+```
+
+27 tests, all passing. Expected amounts were worked out by hand from the
+tariff, so the tests check the program against the tariff and not itself.
+
+## Reviewers
+
+Please open an issue instead of changing the code. My coursework asks me to
+record each problem and show how I fixed it.
